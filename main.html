@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SiteForge Forms</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset e estilos globais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Cursor personalizado - apenas para desktop */
+        @media (min-width: 769px) {
+            * {
+                cursor: none;
+            }
+            
+            .custom-cursor {
+                width: 20px;
+                height: 20px;
+                border: 2px solid var(--primary);
+                border-radius: 50%;
+                position: fixed;
+                pointer-events: none;
+                z-index: 9999;
+                transition: transform 0.1s ease, width 0.3s, height 0.3s;
+                transform: translate(-50%, -50%);
+                mix-blend-mode: difference;
+            }
+
+            .cursor-dot {
+                width: 6px;
+                height: 6px;
+                background-color: var(--accent);
+                border-radius: 50%;
+                position: fixed;
+                pointer-events: none;
+                z-index: 9999;
+                transform: translate(-50%, -50%);
+                transition: width 0.3s, height 0.3s;
+            }
+
+            .custom-cursor.hover {
+                transform: translate(-50%, -50%) scale(1.5);
+                border-color: var(--accent);
+                background-color: rgba(245, 158, 11, 0.1);
+            }
+
+            .custom-cursor.click {
+                transform: translate(-50%, -50%) scale(0.8);
+                background-color: var(--primary);
+            }
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --success: #10b981;
+            --error: #ef4444;
+            --glass: rgba(255, 255, 255, 0.1);
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            --mobile-padding: 1rem;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #334155, #475569);
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Otimizações para touch */
+        input, textarea, select, button {
+            font-size: 16px; /* Evita zoom em iOS */
+        }
+
+        button, .radio-option, .site-type-option, .color-option {
+            touch-action: manipulation;
+        }
+
+        /* Animações de fundo */
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Partículas */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        /* Floating elements animation - otimizado para mobile */
+        .floating-elements {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            filter: blur(40px);
+            animation: float 20s infinite linear;
+        }
+
+        .floating-element:nth-child(1) {
+            width: 200px;
+            height: 200px;
+            background: var(--primary);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            width: 150px;
+            height: 150px;
+            background: var(--secondary);
+            top: 60%;
+            left: 80%;
+            animation-delay: -5s;
+        }
+
+        .floating-element:nth-child(3) {
+            width: 180px;
+            height: 180px;
+            background: var(--accent);
+            top: 80%;
+            left: 20%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(10px, 30px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 60px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-10px, 30px) rotate(270deg);
+            }
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--mobile-padding);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Cabeçalho com animação */
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            width: 100%;
+            animation: slideDownFade 1s ease-out;
+            padding: 0.5rem;
+        }
+
+        @keyframes slideDownFade {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+            position: relative;
+            flex-wrap: wrap;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.5));
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            background: linear-gradient(to right, #f59e0b, #8b5cf6, #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.3rem;
+            letter-spacing: -0.5px;
+            position: relative;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 3vw, 1.2rem);
+            color: var(--gray);
+            font-weight: 300;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 2s ease-out;
+            text-align: center;
+            line-height: 1.4;
+            padding: 0 0.5rem;
+        }
+
+        /* Card principal do formulário */
+        .form-container {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: clamp(1.2rem, 3vw, 2.5rem);
+            width: 100%;
+            max-width: 700px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            animation: cardAppear 1.2s ease-out;
+        }
+
+        @keyframes cardAppear {
+            0% { opacity: 0; transform: translateY(30px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Barra de progresso - otimizada para mobile */
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            position: relative;
+            gap: 0.5rem;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            right: 10px;
+            transform: translateY(-50%);
+            height: 2px;
+            background-color: rgba(255, 255, 255, 0.1);
+            z-index: 1;
+        }
+
+        .progress-step {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+        }
+
+        .progress-step.active {
+            background-color: var(--primary);
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            transform: scale(1.1);
+        }
+
+        .progress-step.completed {
+            background-color: var(--success);
+        }
+
+        .step-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.7rem;
+            color: var(--gray);
+            white-space: nowrap;
+            width: max-content;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .progress-step.active .step-label {
+            color: var(--light);
+        }
+
+        /* Etapas do formulário */
+        .form-step {
+            display: none;
+            animation: fadeInSlide 0.6s ease forwards;
+        }
+
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        .step-title {
+            font-size: clamp(1.4rem, 4vw, 1.8rem);
+            margin-bottom: 1.2rem;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .step-icon {
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        /* Campos do formulário */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--light);
+            font-size: 0.95rem;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--light);
+            font-size: 1rem;
+            transition: var(--transition);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        input.valid {
+            border-color: var(--success);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .char-counter {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+
+        .char-counter.valid {
+            color: var(--success);
+        }
+
+        /* Opções de seleção múltipla (Tipo de site) - mobile first */
+        .site-type-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 480px) {
+            .site-type-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .site-type-option {
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1.2rem 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 120px;
+        }
+
+        .site-type-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .site-type-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .site-type-option.selected::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent), var(--primary));
+        }
+
+        .site-type-icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.6rem;
+            color: var(--accent);
+        }
+
+        .site-type-text {
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        /* Contêiner de cores */
+        .color-picker-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            justify-content: center;
+        }
+
+        .color-option {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.15);
+        }
+
+        .color-option.selected {
+            border-color: var(--light);
+            transform: scale(1.15);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .color-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+            font-size: 0.9rem;
+        }
+
+        .color-input-container {
+            flex: 1;
+            min-width: 100%;
+            margin-top: 1rem;
+        }
+
+        /* Opções de rádio */
+        .radio-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        @media (min-width: 481px) {
+            .radio-options {
+                flex-direction: row;
+            }
+        }
+
+        .radio-option {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            min-height: 120px;
+        }
+
+        .radio-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .radio-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .radio-icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.6rem;
+            color: var(--accent);
+        }
+
+        .radio-text {
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        .radio-desc {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        /* Campo condicional */
+        .conditional-field {
+            margin-top: 1.2rem;
+            display: none;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .conditional-field.show {
+            display: block;
+        }
+
+        /* Exibição do valor */
+        .price-container {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .price-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--accent), var(--primary));
+        }
+
+        .price-label {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .price-value {
+            font-size: clamp(2.5rem, 8vw, 3.5rem);
+            font-weight: 700;
+            color: var(--accent);
+            transition: var(--transition);
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+            line-height: 1;
+            margin: 0.5rem 0;
+        }
+
+        /* Controles do formulário */
+        .form-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            min-width: 140px;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-prev {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            order: 1;
+        }
+
+        .btn-prev:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .btn-next, .btn-submit, .btn-discord, .btn-new-order {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            order: 2;
+        }
+
+        .btn-next:hover, .btn-submit:hover, .btn-discord:hover, .btn-new-order:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.4);
+            background: linear-gradient(45deg, var(--primary-dark), var(--primary));
+        }
+
+        .btn-discord {
+            background: linear-gradient(45deg, #5865F2, #7289DA);
+        }
+        
+        .btn-discord:hover {
+            background: linear-gradient(45deg, #4752c4, #5b6eae);
+            box-shadow: 0 8px 16px rgba(88, 101, 242, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        @media (max-width: 480px) {
+            .form-controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                min-width: 100%;
+            }
+            
+            .btn-prev {
+                order: 2;
+            }
+            
+            .btn-next, .btn-submit {
+                order: 1;
+            }
+        }
+
+        /* Mensagem de sucesso */
+        .success-message {
+            text-align: center;
+            padding: 2rem 1rem;
+            display: none;
+            animation: zoomIn 0.8s ease;
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .success-icon {
+            font-size: clamp(3.5rem, 10vw, 5rem);
+            color: var(--success);
+            margin-bottom: 1.2rem;
+            animation: bounce 1s ease infinite alternate;
+            /* Removida a rotação */
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-15px); }
+        }
+
+        .success-message h2 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 0.8rem;
+            color: var(--light);
+            line-height: 1.3;
+        }
+
+        .success-message p {
+            color: var(--gray);
+            font-size: clamp(0.95rem, 3vw, 1.1rem);
+            line-height: 1.5;
+            max-width: 500px;
+            margin: 0 auto 1.5rem;
+            padding: 0 0.5rem;
+        }
+
+        /* Contêiner de botões após envio */
+        .success-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+
+        @media (min-width: 481px) {
+            .success-buttons {
+                flex-direction: row;
+            }
+        }
+
+        .success-buttons .btn {
+            min-width: 100%;
+        }
+
+        @media (min-width: 481px) {
+            .success-buttons .btn {
+                min-width: 200px;
+            }
+        }
+
+        /* Rodapé */
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--gray);
+            font-size: 0.8rem;
+            padding: 1rem;
+            width: 100%;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 2s ease-out;
+            line-height: 1.4;
+        }
+
+        /* Responsividade específica para dispositivos muito pequenos */
+        @media (max-width: 360px) {
+            .container {
+                padding: 0.8rem;
+            }
+            
+            .form-container {
+                padding: 1rem;
+                border-radius: 12px;
+            }
+            
+            .progress-step {
+                width: 32px;
+                height: 32px;
+                font-size: 0.8rem;
+            }
+            
+            .step-label {
+                font-size: 0.65rem;
+                bottom: -22px;
+            }
+            
+            .btn {
+                padding: 0.8rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Animação de confetes */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 16px;
+            background: var(--accent);
+            top: 0;
+            opacity: 0;
+        }
+
+        .confetti:nth-child(odd) {
+            background: var(--primary);
+        }
+
+        .confetti:nth-child(even) {
+            background: var(--secondary);
+        }
+
+        .confetti:nth-child(3n) {
+            background: var(--success);
+        }
+        
+        /* Estilos para dropdown em mobile */
+        select {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364768b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+            padding-right: 2.5rem;
+        }
+        
+        /* Melhorias de toque para mobile */
+        @media (hover: none) {
+            .btn:hover, .radio-option:hover, .site-type-option:hover, .color-option:hover {
+                transform: none;
+            }
+            
+            .btn:active, .radio-option:active, .site-type-option:active, .color-option:active {
+                transform: scale(0.98);
+            }
+            
+            .btn-next:active, .btn-submit:active, .btn-discord:active, .btn-new-order:active {
+                transform: translateY(-1px);
+            }
+            
+            .btn-prev:active {
+                transform: translateX(-1px);
+            }
+        }
+        
+        /* Ajuste de altura para mobile landscape */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .container {
+                padding: 0.5rem;
+            }
+            
+            .form-container {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+            
+            .progress-bar {
+                margin-bottom: 1.5rem;
+            }
+            
+            .form-group {
+                margin-bottom: 1rem;
+            }
+            
+            .form-controls {
+                margin-top: 1.5rem;
+            }
+            
+            .success-message {
+                padding: 1rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cursor personalizado (apenas desktop) -->
+    <div class="custom-cursor"></div>
+    <div class="cursor-dot"></div>
+
+    <!-- Elementos flutuantes -->
+    <div class="floating-elements">
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+    </div>
+
+    <!-- Partículas em movimento -->
+    <div id="particles-js"></div>
+
+    <!-- Confetes (para animação de sucesso) -->
+    <div class="confetti-container" id="confettiContainer"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-code logo-icon"></i>
+                <h1>SiteForge Forms</h1>
+            </div>
+            <p class="subtitle">Transformando ideias em sites profissionais</p>
+        </header>
+        
+        <main class="form-container">
+            <!-- Barra de progresso (agora com 6 etapas) -->
+            <div class="progress-bar">
+                <div class="progress-step active" id="step-1">
+                    <span>1</span>
+                    <div class="step-label">Nome</div>
+                </div>
+                <div class="progress-step" id="step-2">
+                    <span>2</span>
+                    <div class="step-label">Descrição</div>
+                </div>
+                <div class="progress-step" id="step-3">
+                    <span>3</span>
+                    <div class="step-label">Referência</div>
+                </div>
+                <div class="progress-step" id="step-4">
+                    <span>4</span>
+                    <div class="step-label">Tipo</div>
+                </div>
+                <div class="progress-step" id="step-5">
+                    <span>5</span>
+                    <div class="step-label">Prazo/Cores</div>
+                </div>
+                <div class="progress-step" id="step-6">
+                    <span>6</span>
+                    <div class="step-label">Hospedagem</div>
+                </div>
+            </div>
+            
+            <!-- Formulário multi-step -->
+            <form id="siteOrderForm">
+                <!-- Etapa 1: Nome do site -->
+                <div class="form-step active" id="form-step-1">
+                    <h2 class="step-title"><i class="fas fa-signature step-icon"></i> Nome do Site</h2>
+                    <div class="form-group">
+                        <label for="siteName">Como você gostaria de chamar seu site?</label>
+                        <input type="text" id="siteName" name="siteName" placeholder="Ex: Meu Site Profissional" required>
+                        <p class="form-hint" style="font-size: 0.85rem; color: var(--gray); margin-top: 0.5rem;">Este será o nome identificador do seu projeto.</p>
+                    </div>
+                    
+                    <div class="form-controls">
+                        <div style="flex: 1;"></div>
+                        <button type="button" class="btn btn-next" id="next-1">
+                            <span>Próximo</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Etapa 2: Descrição do site -->
+                <div class="form-step" id="form-step-2">
+                    <h2 class="step-title"><i class="fas fa-align-left step-icon"></i> Descrição do Site</h2>
+                    <div class="form-group">
+                        <label for="siteDescription">Descreva como você imagina seu site</label>
+                        <textarea id="siteDescription" name="siteDescription" minlength="20" required placeholder="Descreva os principais objetivos, funcionalidades, estilo visual e qualquer detalhe importante sobre como você quer que seu site seja..."></textarea>
+                        <div class="char-counter" id="charCounter">0/20 caracteres</div>
+                    </div>
+                    
+                    <div class="form-controls">
+                        <button type="button" class="btn btn-prev" id="prev-2">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Voltar</span>
+                        </button>
+                        <button type="button" class="btn btn-next" id="next-2">
+                            <span>Próximo</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Etapa 3: Site de referência -->
+                <div class="form-step" id="form-step-3">
+                    <h2 class="step-title"><i class="fas fa-globe step-icon"></i> Site de Referência</h2>
+                    <div class="form-group">
+                        <label>Você possui um site de referência?</label>
+                        <div class="radio-options">
+                            <div class="radio-option" data-value="sim">
+                                <i class="fas fa-check-circle radio-icon"></i>
+                                <div class="radio-text">Sim</div>
+                                <div class="radio-desc">Tenho um site que gosto e quero algo parecido</div>
+                            </div>
+                            <div class="radio-option selected" data-value="nao">
+                                <i class="fas fa-times-circle radio-icon"></i>
+                                <div class="radio-text">Não</div>
+                                <div class="radio-desc">Não tenho referência, quero algo original</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="hasReference" name="hasReference" value="nao">
+                        
+                        <div class="conditional-field" id="referenceField">
+                            <label for="referenceUrl">Cole o link do site de referência</label>
+                            <input type="url" id="referenceUrl" name="referenceUrl" placeholder="https://exemplo.com">
+                        </div>
+                    </div>
+                    
+                    <div class="form-controls">
+                        <button type="button" class="btn btn-prev" id="prev-3">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Voltar</span>
+                        </button>
+                        <button type="button" class="btn btn-next" id="next-3">
+                            <span>Próximo</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Etapa 4: Tipo de site (NOVO) -->
+                <div class="form-step" id="form-step-4">
+                    <h2 class="step-title"><i class="fas fa-palette step-icon"></i> Tipo de Site</h2>
+                    <div class="form-group">
+                        <label>Selecione o tipo de site que você precisa:</label>
+                        <div class="site-type-options">
+                            <div class="site-type-option" data-value="institucional">
+                                <i class="fas fa-building site-type-icon"></i>
+                                <div class="site-type-text">Institucional</div>
+                                <div class="radio-desc">Site para sua empresa ou organização</div>
+                            </div>
+                            <div class="site-type-option" data-value="loja">
+                                <i class="fas fa-shopping-cart site-type-icon"></i>
+                                <div class="site-type-text">Loja Virtual</div>
+                                <div class="radio-desc">E-commerce para vender produtos online</div>
+                            </div>
+                            <div class="site-type-option" data-value="portfolio">
+                                <i class="fas fa-briefcase site-type-icon"></i>
+                                <div class="site-type-text">Portfólio</div>
+                                <div class="radio-desc">Para mostrar seu trabalho e habilidades</div>
+                            </div>
+                            <div class="site-type-option" data-value="landing">
+                                <i class="fas fa-flag site-type-icon"></i>
+                                <div class="site-type-text">Landing Page</div>
+                                <div class="radio-desc">Página única para campanhas específicas</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="siteType" name="siteType" value="">
+                    </div>
+                    
+                    <div class="form-controls">
+                        <button type="button" class="btn btn-prev" id="prev-4">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Voltar</span>
+                        </button>
+                        <button type="button" class="btn btn-next" id="next-4">
+                            <span>Próximo</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Etapa 5: Prazo e Cores (NOVO) -->
+                <div class="form-step" id="form-step-5">
+                    <h2 class="step-title"><i class="fas fa-calendar-alt step-icon"></i> Prazo e Cores</h2>
+                    
+                    <div class="form-group">
+                        <label for="deadline">Prazo desejado para entrega:</label>
+                        <select id="deadline" name="deadline">
+                            <option value="">Selecione um prazo</option>
+                            <option value="urgente">Urgente (1-2 semanas)</option>
+                            <option value="rapido">Rápido (3-4 semanas)</option>
+                            <option value="normal">Normal (5-6 semanas)</option>
+                            <option value="flexivel">Flexível (acima de 6 semanas)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Escolha suas cores preferidas:</label>
+                        <div class="color-picker-container">
+                            <div class="color-option" style="background-color: #6366f1;" data-color="#6366f1"></div>
+                            <div class="color-option" style="background-color: #8b5cf6;" data-color="#8b5cf6"></div>
+                            <div class="color-option" style="background-color: #f59e0b;" data-color="#f59e0b"></div>
+                            <div class="color-option" style="background-color: #10b981;" data-color="#10b981"></div>
+                            <div class="color-option" style="background-color: #ef4444;" data-color="#ef4444"></div>
+                            <div class="color-option" style="background-color: #3b82f6;" data-color="#3b82f6"></div>
+                        </div>
+                        <div class="color-input-container">
+                            <label for="customColors" style="margin-top: 1rem;">Ou informe cores específicas:</label>
+                            <input type="text" id="customColors" name="customColors" placeholder="Ex: Azul escuro, Laranja, Branco">
+                        </div>
+                        <input type="hidden" id="selectedColors" name="selectedColors" value="">
+                    </div>
+                    
+                    <div class="form-controls">
+                        <button type="button" class="btn btn-prev" id="prev-5">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Voltar</span>
+                        </button>
+                        <button type="button" class="btn btn-next" id="next-5">
+                            <span>Próximo</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Etapa 6: Hospedagem -->
+                <div class="form-step" id="form-step-6">
+                    <h2 class="step-title"><i class="fas fa-server step-icon"></i> Hospedagem</h2>
+                    <div class="form-group">
+                        <label>Você deseja hospedagem conosco?</label>
+                        <div class="radio-options">
+                            <div class="radio-option" data-value="sim">
+                                <i class="fas fa-check radio-icon"></i>
+                                <div class="radio-text">Sim</div>
+                                <div class="radio-desc">Quero hospedagem gerenciada pela equipe</div>
+                            </div>
+                            <div class="radio-option selected" data-value="nao">
+                                <i class="fas fa-times radio-icon"></i>
+                                <div class="radio-text">Não</div>
+                                <div class="radio-desc">Já tenho hospedagem ou vou providenciar</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="hasHosting" name="hasHosting" value="nao">
+                    </div>
+                    
+                    <!-- Exibição do valor -->
+                    <div class="price-container">
+                        <div class="price-label">Valor Final do Projeto:</div>
+                        <div class="price-value" id="finalPrice">R$10</div>
+                        <p class="price-desc" style="color: var(--gray); font-size: 0.9rem; margin-top: 0.5rem;">Valor base para criação do site + opcionais selecionados</p>
+                    </div>
+                    
+                    <div class="form-controls">
+                        <button type="button" class="btn btn-prev" id="prev-6">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Voltar</span>
+                        </button>
+                        <button type="button" class="btn btn-submit" id="submitForm">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Enviar Pedido</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Mensagem de sucesso (após envio) -->
+                <div class="success-message" id="successMessage">
+                    <i class="fas fa-check-circle success-icon"></i>
+                    <h2>Pedido Enviado com Sucesso!</h2>
+                    <p>Recebemos seu pedido de criação de site. Nossa equipe entrará em contato em até 24 horas para discutir os detalhes do projeto.</p>
+                    <p>Obrigado por escolher a <strong>SiteForge Forms</strong>!</p>
+                    
+                    <div class="success-buttons">
+                        <button type="button" class="btn btn-discord" id="trackOrder">
+                            <i class="fab fa-discord"></i>
+                            <span>Acompanhar Pedido</span>
+                        </button>
+                        <button type="button" class="btn btn-new-order" id="newOrder">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Fazer Novo Pedido</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </main>
+        
+        <footer>
+            <p>SiteForge Forms &copy; 2026 - Transformando ideias em sites profissionais</p>
+            <p>Sistema automático de pedidos | 💖 Feito por LB 💖</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // Controle do formulário multi-step
+        let currentStep = 1;
+        const totalSteps = 6;
+        const formData = {
+            siteName: '',
+            siteDescription: '',
+            hasReference: 'nao',
+            referenceUrl: '',
+            siteType: '',
+            deadline: '',
+            selectedColors: [],
+            customColors: '',
+            hasHosting: 'nao',
+            finalPrice: 10
+        };
+
+        // Sistema de cursor personalizado - apenas para desktop
+        if (window.matchMedia("(min-width: 769px)").matches) {
+            const cursor = document.querySelector('.custom-cursor');
+            const cursorDot = document.querySelector('.cursor-dot');
+
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+                cursorDot.style.left = e.clientX + 'px';
+                cursorDot.style.top = e.clientY + 'px';
+            });
+
+            // Efeitos de hover no cursor
+            document.querySelectorAll('button, input, textarea, select, .radio-option, .site-type-option, .color-option').forEach(element => {
+                element.addEventListener('mouseenter', () => {
+                    cursor.classList.add('hover');
+                    cursorDot.style.width = '10px';
+                    cursorDot.style.height = '10px';
+                });
+                
+                element.addEventListener('mouseleave', () => {
+                    cursor.classList.remove('hover');
+                    cursorDot.style.width = '6px';
+                    cursorDot.style.height = '6px';
+                });
+                
+                element.addEventListener('mousedown', () => {
+                    cursor.classList.add('click');
+                });
+                
+                element.addEventListener('mouseup', () => {
+                    cursor.classList.remove('click');
+                });
+            });
+        }
+
+        // Inicialização das partículas
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS("particles-js", {
+                particles: {
+                    number: { 
+                        value: window.innerWidth < 768 ? 40 : 80, 
+                        density: { enable: true, value_area: 800 } 
+                    },
+                    color: { value: "#8b5cf6" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.5, random: true },
+                    size: { value: window.innerWidth < 768 ? 2 : 3, random: true },
+                    line_linked: {
+                        enable: window.innerWidth < 768 ? false : true,
+                        distance: 150,
+                        color: "#6366f1",
+                        opacity: 0.2,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: window.innerWidth < 768 ? 1 : 2,
+                        direction: "none",
+                        random: true,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false
+                    }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: {
+                        onhover: { enable: window.innerWidth < 768 ? false : true, mode: "repulse" },
+                        onclick: { enable: window.innerWidth < 768 ? false : true, mode: "push" }
+                    }
+                }
+            });
+            
+            // Inicializar formulário
+            initForm();
+            
+            // Ajustar partículas ao redimensionar
+            window.addEventListener('resize', function() {
+                setTimeout(() => {
+                    if (window.pJSDom && window.pJSDom[0]) {
+                        window.pJSDom[0].pJS.fn.vendors.destroypJS();
+                        initParticles();
+                    }
+                }, 300);
+            });
+            
+            function initParticles() {
+                particlesJS("particles-js", {
+                    particles: {
+                        number: { 
+                            value: window.innerWidth < 768 ? 40 : 80, 
+                            density: { enable: true, value_area: 800 } 
+                        },
+                        color: { value: "#8b5cf6" },
+                        shape: { type: "circle" },
+                        opacity: { value: 0.5, random: true },
+                        size: { value: window.innerWidth < 768 ? 2 : 3, random: true },
+                        line_linked: {
+                            enable: window.innerWidth < 768 ? false : true,
+                            distance: 150,
+                            color: "#6366f1",
+                            opacity: 0.2,
+                            width: 1
+                        },
+                        move: {
+                            enable: true,
+                            speed: window.innerWidth < 768 ? 1 : 2,
+                            direction: "none",
+                            random: true,
+                            straight: false,
+                            out_mode: "out",
+                            bounce: false
+                        }
+                    },
+                    interactivity: {
+                        detect_on: "canvas",
+                        events: {
+                            onhover: { enable: window.innerWidth < 768 ? false : true, mode: "repulse" },
+                            onclick: { enable: window.innerWidth < 768 ? false : true, mode: "push" }
+                        }
+                    }
+                });
+            }
+        });
+
+        function initForm() {
+            // Atualizar progresso
+            updateProgress();
+            
+            // Configurar eventos dos botões de navegação
+            document.getElementById('next-1').addEventListener('click', () => goToStep(2));
+            document.getElementById('prev-2').addEventListener('click', () => goToStep(1));
+            document.getElementById('next-2').addEventListener('click', () => goToStep(3));
+            document.getElementById('prev-3').addEventListener('click', () => goToStep(2));
+            document.getElementById('next-3').addEventListener('click', () => goToStep(4));
+            document.getElementById('prev-4').addEventListener('click', () => goToStep(3));
+            document.getElementById('next-4').addEventListener('click', () => goToStep(5));
+            document.getElementById('prev-5').addEventListener('click', () => goToStep(4));
+            document.getElementById('next-5').addEventListener('click', () => goToStep(6));
+            document.getElementById('prev-6').addEventListener('click', () => goToStep(5));
+            
+            // Configurar validação do campo de nome
+            const siteNameInput = document.getElementById('siteName');
+            siteNameInput.addEventListener('input', function() {
+                const isValid = this.value.trim().length > 0;
+                this.classList.toggle('valid', isValid);
+                formData.siteName = this.value.trim();
+            });
+            
+            // Configurar contador de caracteres
+            const siteDescriptionInput = document.getElementById('siteDescription');
+            const charCounter = document.getElementById('charCounter');
+            
+            siteDescriptionInput.addEventListener('input', function() {
+                const length = this.value.length;
+                charCounter.textContent = `${length}/20 caracteres`;
+                
+                const isValid = length >= 20;
+                charCounter.classList.toggle('valid', isValid);
+                formData.siteDescription = this.value;
+            });
+            
+            // Configurar opções de referência
+            const referenceOptions = document.querySelectorAll('#form-step-3 .radio-option');
+            const referenceField = document.getElementById('referenceField');
+            
+            referenceOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    referenceOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    const value = this.getAttribute('data-value');
+                    document.getElementById('hasReference').value = value;
+                    formData.hasReference = value;
+                    
+                    if (value === 'sim') {
+                        referenceField.classList.add('show');
+                    } else {
+                        referenceField.classList.remove('show');
+                    }
+                });
+            });
+            
+            // Configurar campo de URL de referência
+            const referenceUrlInput = document.getElementById('referenceUrl');
+            referenceUrlInput.addEventListener('input', function() {
+                formData.referenceUrl = this.value;
+            });
+            
+            // Configurar opções de tipo de site
+            const siteTypeOptions = document.querySelectorAll('.site-type-option');
+            siteTypeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    siteTypeOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    const value = this.getAttribute('data-value');
+                    document.getElementById('siteType').value = value;
+                    formData.siteType = value;
+                    
+                    // Atualizar preço baseado no tipo de site
+                    updatePriceBasedOnType(value);
+                });
+            });
+            
+            // Configurar prazo
+            const deadlineSelect = document.getElementById('deadline');
+            deadlineSelect.addEventListener('change', function() {
+                formData.deadline = this.value;
+            });
+            
+            // Configurar seleção de cores
+            const colorOptions = document.querySelectorAll('.color-option');
+            const selectedColorsInput = document.getElementById('selectedColors');
+            
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const color = this.getAttribute('data-color');
+                    
+                    if (this.classList.contains('selected')) {
+                        this.classList.remove('selected');
+                        const index = formData.selectedColors.indexOf(color);
+                        if (index > -1) {
+                            formData.selectedColors.splice(index, 1);
+                        }
+                    } else {
+                        if (formData.selectedColors.length < 3) {
+                            this.classList.add('selected');
+                            formData.selectedColors.push(color);
+                        } else {
+                            alert('Você pode selecionar no máximo 3 cores.');
+                        }
+                    }
+                    
+                    selectedColorsInput.value = formData.selectedColors.join(', ');
+                });
+            });
+            
+            // Configurar campo de cores personalizadas
+            const customColorsInput = document.getElementById('customColors');
+            customColorsInput.addEventListener('input', function() {
+                formData.customColors = this.value;
+            });
+            
+            // Configurar opções de hospedagem
+            const hostingOptions = document.querySelectorAll('#form-step-6 .radio-option');
+            const priceDisplay = document.getElementById('finalPrice');
+            
+            hostingOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    hostingOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    const value = this.getAttribute('data-value');
+                    document.getElementById('hasHosting').value = value;
+                    formData.hasHosting = value;
+                    
+                    // Atualizar preço com animação
+                    const newPrice = value === 'sim' ? 15 : 10;
+                    animatePriceChange(formData.finalPrice, newPrice);
+                    formData.finalPrice = newPrice;
+                });
+            });
+            
+            // Configurar envio do formulário
+            document.getElementById('submitForm').addEventListener('click', submitForm);
+            
+            // Configurar botão de acompanhar pedido
+            document.getElementById('trackOrder').addEventListener('click', function() {
+                // Redirecionar para o Discord
+                window.open('https://discord.gg/TAgJjQCfb6', '_blank');
+            });
+            
+            // Configurar novo pedido
+            document.getElementById('newOrder').addEventListener('click', resetForm);
+            
+            // Swipe para mobile
+            setupMobileSwipe();
+        }
+        
+        // Configurar swipe para mobile
+        function setupMobileSwipe() {
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                let touchStartX = 0;
+                let touchEndX = 0;
+                const formContainer = document.querySelector('.form-container');
+                
+                formContainer.addEventListener('touchstart', function(e) {
+                    touchStartX = e.changedTouches[0].screenX;
+                });
+                
+                formContainer.addEventListener('touchend', function(e) {
+                    touchEndX = e.changedTouches[0].screenX;
+                    handleSwipe();
+                });
+                
+                function handleSwipe() {
+                    const swipeThreshold = 50;
+                    const swipeDistance = touchEndX - touchStartX;
+                    
+                    if (Math.abs(swipeDistance) > swipeThreshold) {
+                        if (swipeDistance > 0) {
+                            // Swipe para a direita - voltar
+                            if (currentStep > 1) {
+                                goToStep(currentStep - 1);
+                            }
+                        } else {
+                            // Swipe para a esquerda - avançar
+                            if (currentStep < totalSteps && validateStep(currentStep)) {
+                                goToStep(currentStep + 1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Atualizar preço baseado no tipo de site
+        function updatePriceBasedOnType(siteType) {
+            let priceAdjustment = 0;
+            
+            switch(siteType) {
+                case 'institucional':
+                    priceAdjustment = 0;
+                    break;
+                case 'loja':
+                    priceAdjustment = 5;
+                    break;
+                case 'portfolio':
+                    priceAdjustment = 0;
+                    break;
+                case 'landing':
+                    priceAdjustment = -2;
+                    break;
+            }
+            
+            const basePrice = formData.hasHosting === 'sim' ? 15 : 10;
+            const newPrice = basePrice + priceAdjustment;
+            
+            animatePriceChange(formData.finalPrice, newPrice);
+            formData.finalPrice = newPrice;
+        }
+        
+        // Navegação entre etapas
+        function goToStep(step) {
+            // Validar etapa atual antes de avançar
+            if (step > currentStep) {
+                if (!validateStep(currentStep)) {
+                    return;
+                }
+            }
+            
+            // Atualizar visualização
+            document.querySelector('.form-step.active').classList.remove('active');
+            document.getElementById(`form-step-${step}`).classList.add('active');
+            
+            // Atualizar progresso
+            currentStep = step;
+            updateProgress();
+            
+            // Rolar para o topo do formulário
+            document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        // Validar etapa
+        function validateStep(step) {
+            let isValid = true;
+            
+            switch(step) {
+                case 1:
+                    const siteName = document.getElementById('siteName').value.trim();
+                    if (!siteName) {
+                        showMobileAlert('Por favor, informe o nome do site.');
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 2:
+                    const siteDescription = document.getElementById('siteDescription').value;
+                    if (siteDescription.length < 20) {
+                        showMobileAlert('A descrição deve ter pelo menos 20 caracteres.');
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 3:
+                    if (formData.hasReference === 'sim') {
+                        const referenceUrl = document.getElementById('referenceUrl').value;
+                        if (!referenceUrl || !isValidUrl(referenceUrl)) {
+                            showMobileAlert('Por favor, informe uma URL válida para o site de referência.');
+                            isValid = false;
+                        }
+                    }
+                    break;
+                    
+                case 4:
+                    if (!formData.siteType) {
+                        showMobileAlert('Por favor, selecione o tipo de site.');
+                        isValid = false;
+                    }
+                    break;
+            }
+            
+            return isValid;
+        }
+        
+        // Alert otimizado para mobile
+        function showMobileAlert(message) {
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                // Criar alerta estilizado para mobile
+                const alertDiv = document.createElement('div');
+                alertDiv.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(239, 68, 68, 0.9);
+                    color: white;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                    z-index: 10000;
+                    font-weight: 500;
+                    max-width: 90%;
+                    text-align: center;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                    animation: slideDown 0.3s ease;
+                `;
+                alertDiv.textContent = message;
+                document.body.appendChild(alertDiv);
+                
+                setTimeout(() => {
+                    alertDiv.style.animation = 'slideUp 0.3s ease';
+                    setTimeout(() => {
+                        document.body.removeChild(alertDiv);
+                    }, 300);
+                }, 3000);
+                
+                // Adicionar keyframes
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes slideDown {
+                        from { top: -50px; opacity: 0; }
+                        to { top: 20px; opacity: 1; }
+                    }
+                    @keyframes slideUp {
+                        from { top: 20px; opacity: 1; }
+                        to { top: -50px; opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            } else {
+                alert(message);
+            }
+        }
+        
+        // Validar URL
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+        
+        // Atualizar barra de progresso
+        function updateProgress() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const stepElement = document.getElementById(`step-${i}`);
+                
+                if (i < currentStep) {
+                    stepElement.classList.add('completed');
+                    stepElement.classList.remove('active');
+                } else if (i === currentStep) {
+                    stepElement.classList.add('active');
+                    stepElement.classList.remove('completed');
+                } else {
+                    stepElement.classList.remove('active', 'completed');
+                }
+            }
+        }
+        
+        // Animar mudança de preço
+        function animatePriceChange(oldPrice, newPrice) {
+            const priceElement = document.getElementById('finalPrice');
+            priceElement.style.transform = 'scale(1.2)';
+            priceElement.style.color = '#f59e0b';
+            
+            setTimeout(() => {
+                priceElement.textContent = `R$${newPrice}`;
+                priceElement.style.transform = 'scale(1)';
+                
+                setTimeout(() => {
+                    priceElement.style.color = '';
+                }, 300);
+            }, 300);
+        }
+        
+        // Criar animação de confetes
+        function createConfetti() {
+            const confettiContainer = document.getElementById('confettiContainer');
+            confettiContainer.style.display = 'block';
+            
+            // Criar confetes (menos em mobile para performance)
+            const confettiCount = window.innerWidth < 768 ? 50 : 100;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                // Posição aleatória
+                confetti.style.left = Math.random() * 100 + 'vw';
+                
+                // Tamanho aleatório
+                const size = Math.random() * 8 + 4;
+                confetti.style.width = size + 'px';
+                confetti.style.height = size * 2 + 'px';
+                
+                // Animação
+                const animationDuration = Math.random() * 3 + 2;
+                confetti.style.animation = `
+                    fall ${animationDuration}s linear forwards,
+                    rotate ${Math.random() * 2 + 1}s linear infinite
+                `;
+                
+                confettiContainer.appendChild(confetti);
+                
+                // Remover após animação
+                setTimeout(() => {
+                    confetti.remove();
+                }, animationDuration * 1000);
+            }
+            
+            // Esconder contêiner após animação
+            setTimeout(() => {
+                confettiContainer.style.display = 'none';
+                // Limpar confetes
+                confettiContainer.innerHTML = '';
+            }, 5000);
+        }
+        
+        // Estilos CSS dinâmicos para animação de confetes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                0% {
+                    top: -20px;
+                    opacity: 1;
+                    transform: rotate(0deg);
+                }
+                100% {
+                    top: 100vh;
+                    opacity: 0;
+                    transform: rotate(360deg);
+                }
+            }
+            
+            @keyframes rotate {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Enviar formulário para Discord
+        async function submitForm() {
+            // Validar todos os campos antes de enviar
+            if (!validateStep(1) || !validateStep(2) || !validateStep(3) || !validateStep(4)) {
+                showMobileAlert('Por favor, preencha todos os campos obrigatórios corretamente.');
+                return;
+            }
+            
+            // Desabilitar botão de envio
+            const submitBtn = document.getElementById('submitForm');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Enviando...</span>';
+            
+            try {
+                // Preparar embed do Discord
+                const embed = {
+                    title: "📩 Novo Pedido de Criação de Site",
+                    color: 0x6366f1, // Azul/Roxo
+                    fields: [
+                        {
+                            name: "🏷 Nome do Site",
+                            value: formData.siteName || "Não informado",
+                            inline: true
+                        },
+                        {
+                            name: "📝 Descrição",
+                            value: formData.siteDescription.substring(0, 1000) + (formData.siteDescription.length > 1000 ? "..." : ""),
+                            inline: false
+                        },
+                        {
+                            name: "🌐 Site de Referência",
+                            value: formData.hasReference === 'sim' ? (formData.referenceUrl || "Não informado") : "Não informado",
+                            inline: true
+                        },
+                        {
+                            name: "🎨 Tipo de Site",
+                            value: getSiteTypeLabel(formData.siteType),
+                            inline: true
+                        },
+                        {
+                            name: "⏰ Prazo Desejado",
+                            value: formData.deadline ? getDeadlineLabel(formData.deadline) : "Não informado",
+                            inline: true
+                        },
+                        {
+                            name: "🌈 Cores Preferidas",
+                            value: formData.selectedColors.length > 0 ? formData.selectedColors.join(', ') : (formData.customColors || "Não informado"),
+                            inline: false
+                        },
+                        {
+                            name: "🖥 Hospedagem",
+                            value: formData.hasHosting === 'sim' ? "Sim" : "Não",
+                            inline: true
+                        },
+                        {
+                            name: "💰 Valor Final",
+                            value: `R$${formData.finalPrice}`,
+                            inline: true
+                        }
+                    ],
+                    footer: {
+                        text: "SiteForge Forms • Pedido automático"
+                    },
+                    timestamp: new Date().toISOString()
+                };
+                
+                // Enviar para webhook do Discord
+                const response = await fetch('https://discord.com/api/webhooks/1463935641661214855/LaKVW0ti97yYclHgrViirlsyxPya2H3EByQIK7sHYZL-jZY6lUqq_eZ1CPmqZiZJ5iV9', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        embeds: [embed],
+                        username: 'SiteForge Forms Bot',
+                        avatar_url: 'https://i.imgur.com/6Q6YvQw.png'
+                    })
+                });
+                
+                if (response.ok) {
+                    // Criar animação de confetes
+                    createConfetti();
+                    
+                    // Mostrar mensagem de sucesso
+                    document.querySelector('.form-step.active').classList.remove('active');
+                    document.getElementById('successMessage').style.display = 'block';
+                    
+                    // Rolar para a mensagem de sucesso
+                    document.getElementById('successMessage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    
+                    // Vibrar em dispositivos móveis (se suportado)
+                    if (navigator.vibrate) {
+                        navigator.vibrate([100, 50, 100]);
+                    }
+                } else {
+                    throw new Error('Falha ao enviar para o Discord');
+                }
+                
+            } catch (error) {
+                console.error('Erro ao enviar pedido:', error);
+                showMobileAlert('Ocorreu um erro ao enviar seu pedido. Por favor, tente novamente.');
+                
+                // Reabilitar botão de envio
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i><span>Enviar Pedido</span>';
+            }
+        }
+        
+        // Helper functions
+        function getSiteTypeLabel(type) {
+            const labels = {
+                'institucional': 'Institucional',
+                'loja': 'Loja Virtual',
+                'portfolio': 'Portfólio',
+                'landing': 'Landing Page'
+            };
+            return labels[type] || "Não informado";
+        }
+        
+        function getDeadlineLabel(deadline) {
+            const labels = {
+                'urgente': 'Urgente (1-2 semanas)',
+                'rapido': 'Rápido (3-4 semanas)',
+                'normal': 'Normal (5-6 semanas)',
+                'flexivel': 'Flexível (acima de 6 semanas)'
+            };
+            return labels[deadline] || "Não informado";
+        }
+        
+        // Reiniciar formulário
+        function resetForm() {
+            // Resetar dados
+            formData.siteName = '';
+            formData.siteDescription = '';
+            formData.hasReference = 'nao';
+            formData.referenceUrl = '';
+            formData.siteType = '';
+            formData.deadline = '';
+            formData.selectedColors = [];
+            formData.customColors = '';
+            formData.hasHosting = 'nao';
+            formData.finalPrice = 10;
+            
+            // Resetar elementos visuais
+            document.getElementById('siteName').value = '';
+            document.getElementById('siteName').classList.remove('valid');
+            
+            document.getElementById('siteDescription').value = '';
+            document.getElementById('charCounter').textContent = '0/20 caracteres';
+            document.getElementById('charCounter').classList.remove('valid');
+            
+            // Resetar opções de referência
+            document.querySelectorAll('#form-step-3 .radio-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.getAttribute('data-value') === 'nao') {
+                    opt.classList.add('selected');
+                }
+            });
+            document.getElementById('hasReference').value = 'nao';
+            document.getElementById('referenceField').classList.remove('show');
+            document.getElementById('referenceUrl').value = '';
+            
+            // Resetar tipo de site
+            document.querySelectorAll('.site-type-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.getElementById('siteType').value = '';
+            
+            // Resetar prazo
+            document.getElementById('deadline').value = '';
+            
+            // Resetar cores
+            document.querySelectorAll('.color-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.getElementById('selectedColors').value = '';
+            document.getElementById('customColors').value = '';
+            
+            // Resetar opções de hospedagem
+            document.querySelectorAll('#form-step-6 .radio-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if (opt.getAttribute('data-value') === 'nao') {
+                    opt.classList.add('selected');
+                }
+            });
+            document.getElementById('hasHosting').value = 'nao';
+            document.getElementById('finalPrice').textContent = 'R$10';
+            
+            // Resetar botão de envio
+            const submitBtn = document.getElementById('submitForm');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i><span>Enviar Pedido</span>';
+            
+            // Voltar para primeira etapa
+            document.getElementById('successMessage').style.display = 'none';
+            document.querySelectorAll('.form-step').forEach(step => step.classList.remove('active'));
+            document.getElementById('form-step-1').classList.add('active');
+            
+            currentStep = 1;
+            updateProgress();
+            
+            // Rolar para o topo
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
